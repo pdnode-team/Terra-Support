@@ -1,0 +1,55 @@
+---
+import { crops, weekdays } from '../data/shop';
+
+interface Props {
+	showGuideLink?: boolean;
+}
+---
+
+<div class="shop" data-shop>
+	{weekdays.map(day => (
+		<span hidden data-day={day}>
+			<strong>Today at Heidi’s ({day}, ET)</strong>
+			{crops.filter(crop => crop.days.includes(day)).map(crop => crop.name).join(', ')}
+		</span>
+	))}
+	{Astro.props.showGuideLink && <a href="/guides/crops/#weekly-shop-schedule">Weekly schedule and prices →</a>}
+</div>
+
+<script>
+	const easternDay = new Intl.DateTimeFormat('en-US', {
+		timeZone: 'America/New_York',
+		weekday: 'short',
+	});
+
+	function updateShop() {
+		const today = easternDay.format();
+		for (const item of document.querySelectorAll<HTMLElement>('[data-shop] [data-day]')) {
+			item.hidden = item.dataset.day !== today;
+		}
+	}
+
+	updateShop();
+	setInterval(updateShop, 60_000);
+</script>
+
+<style>
+	.shop {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.25rem 1rem;
+		border-inline-start: 3px solid var(--sl-color-accent);
+		padding-inline-start: 1rem;
+	}
+	.shop strong {
+		margin-inline-end: 0.5rem;
+		color: var(--sl-color-white);
+	}
+	.shop a {
+		margin: 0;
+	}
+	.shop:not(:has(a, span:not([hidden]))) {
+		display: none;
+	}
+</style>

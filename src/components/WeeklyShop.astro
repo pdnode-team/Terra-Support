@@ -1,0 +1,35 @@
+---
+import { crops } from '../data/shop';
+---
+
+<table>
+	<thead>
+		<tr>
+			<th>Crop</th>
+			<th>Available</th>
+			<th>Buy</th>
+			<th>Sell</th>
+			<th>Water</th>
+			<th>Net per water</th>
+		</tr>
+	</thead>
+	<tbody>
+		{crops.map(({ name, days, buy, sell, water }) => (
+			<tr>
+				<th scope="row">{name}</th>
+				<td>{days.join(', ')}</td>
+				<td>{buy}</td>
+				<td>{sell}</td>
+				<td>{water}</td>
+				<td>{Number(((sell - buy) / water).toFixed(2))}</td>
+			</tr>
+		))}
+	</tbody>
+</table>
+
+<style>
+	tr > :nth-child(n + 3) {
+		text-align: end;
+		font-variant-numeric: tabular-nums;
+	}
+</style>
